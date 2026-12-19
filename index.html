@@ -15,7 +15,7 @@ header.brand img{width:48px;height:auto}
 .tag{font-size:13px;opacity:.85;margin-left:auto}
 main{flex:1;width:100%;padding-block:clamp(32px,6vw,72px)}
 .hero{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin:0 0 40px}
-.hero img{width:min(180px,40vw);height:auto}
+.hero picture{display:block;flex:none}.hero img{display:block;width:min(180px,40vw);height:auto}
 .hero div{flex:1 1 320px}
 h1{font:600 clamp(34px,5vw,52px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px}
 .intro{max-width:620px;color:var(--soft);margin:0}
@@ -23,23 +23,23 @@ h1{font:600 clamp(34px,5vw,52px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px
 a.card{display:block;background:var(--card);border-radius:14px;padding:24px;color:inherit;text-decoration:none;border-top:4px solid var(--teal)}
 a.card:hover,a.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 30px rgba(24,70,120,.18)}
 .card h2{font:600 22px/1.15 "Space Grotesk",sans-serif;margin:0 0 8px}.card p{margin:0;color:var(--soft);font-size:15px}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:light-dark(#184678,#FFF6E9);color:light-dark(#FFF6E9,#184678);font:600 15px/1 Inter,sans-serif;padding:12px 20px;border-radius:999px;transition:background .2s}
+a.card:hover .cta,a.card:focus-visible .cta{background:light-dark(#1f6f8c,#31A1C2);color:light-dark(#FFF6E9,#0b2442)}
 .soon{border-top-color:var(--soft);opacity:.6}
 footer{background:var(--navy);color:var(--cream);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:22px}
 footer strong{font:800 17px Fraunces,Georgia,serif}
-.sw{display:flex;gap:6px;margin-left:auto}.sw i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(255,246,233,.5)}
 </style></head><body>
-<header class="brand"><div class="wrap"><img src="assets/blv-lamb-64.png" alt="Blue Lamb Ventures lamb logo"><span class="wordmark">Blue Lamb Ventures</span><span class="tag">Technology • Capital • Community</span></div></header>
+<header class="brand"><div class="wrap"><img src="assets/blv-lamb-64-light.png" alt="Blue Lamb Ventures lamb logo"><span class="wordmark">Blue Lamb Ventures</span><span class="tag">Technology • Capital • Community</span></div></header>
 <main>
-<div class="hero"><img src="assets/blv-lamb.png" alt="Blue Lamb Ventures lamb and wordmark"><div>
+<div class="hero"><picture><source srcset="assets/blv-lamb-light.png" media="(prefers-color-scheme: dark)"><img src="assets/blv-lamb.png" alt="Blue Lamb Ventures lamb and wordmark"></picture><div>
 <h1>Story maps</h1>
 <p class="intro">Research on multipolarity, global capital and trade, told as maps you scroll through.</p>
 </div></div>
 <div class="grid">
-<a class="card" href="multipolar-world/"><h2>Mapping a multipolar world</h2><p>Sovereign wealth funds, green bonds, chokepoints and shipping lanes, from Singapore to Long Beach.</p></a>
+<a class="card" href="multipolar-world/"><h2>Mapping a multipolar world</h2><p>Sovereign wealth funds, green bonds, chokepoints and shipping lanes, from Singapore to Long Beach.</p><span class="cta">Click here to view the map <span aria-hidden="true">→</span></span></a>
 <!-- To add a new map, copy the card above, change the folder name, title and description. -->
 </div>
 </main>
-<footer><div class="wrap"><strong>Blue Lamb Ventures</strong><span>Powered by Blue Lamb Ventures | Technology • Capital • Community</span>
-<span class="sw" aria-label="Brand palette"><i style="background:#184678"></i><i style="background:#31A1C2"></i><i style="background:#709EDA"></i><i style="background:#6D8C2E"></i><i style="background:#FFF6E9"></i></span></div></footer>
+<footer><div class="wrap"><strong>Blue Lamb Ventures</strong><span>Powered by Blue Lamb Ventures | Technology • Capital • Community</span></div></footer>
 </body></html>
