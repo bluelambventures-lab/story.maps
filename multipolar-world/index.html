@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapping a Multipolar World</title>
-<meta name="claude:search" content="A scrolling story map about multipolarity: sovereign wealth funds, sovereign green bonds, maritime chokepoints and shipping lanes. As the reader scrolls, the world map flies from Singapore to the Strait of Malacca, the Gulf, Europe, across the Pacific to Canada, Mexico and Long Beach. A narrative atlas or scrollytelling explainer in ice blue and ink with pink highlights.">
+<title>Mapping a Multipolar World | Blue Lamb Ventures</title>
+<link rel="icon" href="../assets/blv-lamb-64.png">
+<meta name="claude:search" content="A scrolling story map about multipolarity: sovereign wealth funds, sovereign green bonds, maritime chokepoints and shipping lanes. As the reader scrolls, the world map flies from Singapore to the Strait of Malacca, the Gulf, Europe, across the Pacific to Canada, Mexico and Long Beach. A narrative atlas or scrollytelling explainer in Blue Lamb Ventures colors: navy, teal, periwinkle and olive on cream, with the lamb logo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: curious researcher's field notes, clear and warm, newspaper-graphics precise
    IDEA: a nautical atlas that turns its own pages as you read
    PICTURE: full-screen world chart that flies stop to stop; money, bonds, chokepoints, lanes
-   COLOUR and TYPE: ice sea, white land, ink; hot pink for risk and the route; green for green bonds. Space Grotesk + Inter
+   COLOUR and TYPE: Blue Lamb Ventures palette. Navy #184678 ink and funds, teal #31A1C2 for risk and the route,
+   periwinkle #709EDA sea and coasts, olive #6D8C2E for green bonds, cream #FFF6E9 land. Space Grotesk + Inter, Fraunces wordmark
    LAYOUT: sticky map fills the screen, story cards scroll over it on the left; on phones the map sits on top */
-:root{color-scheme:light dark;--sea:light-dark(#dff1f7,#06222e);--land:light-dark(#ffffff,#123845);--coast:light-dark(#b9d7e2,#1f4f5e);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#3d5a66,#9fc0cc);--card:light-dark(rgba(255,255,255,.94),rgba(6,34,46,.92));--pink:#ff2e7e;--green:light-dark(#0f9a6f,#3fd3a0);--swf:light-dark(#06222e,#e6f4f9)}
+:root{color-scheme:light dark;--navy:#184678;--teal:#31A1C2;--peri:#709EDA;--olive:#6D8C2E;--cream:#FFF6E9;--sea:light-dark(#e2ebf8,#0b2442);--land:light-dark(#FFF6E9,#184678);--coast:light-dark(#b3c9ea,#2f5f97);--ink:light-dark(#184678,#FFF6E9);--soft:light-dark(#44617f,#bccfec);--card:light-dark(rgba(255,250,243,.95),rgba(11,36,66,.93));--hot:light-dark(#2490b0,#31A1C2);--green:light-dark(#6D8C2E,#9dbf55);--swf:light-dark(#184678,#FFF6E9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -28,15 +30,15 @@ h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1
 .land{fill:var(--land);stroke:var(--coast);stroke-width:.6}
 .grat{fill:none;stroke:var(--coast);stroke-opacity:.45;stroke-width:.4}
 .lane{fill:none;stroke:var(--ink);stroke-opacity:.45;stroke-width:1.6;stroke-dasharray:5 4}
-.lane.hot{stroke:var(--pink);stroke-opacity:1;stroke-width:3;stroke-dasharray:none}
+.lane.hot{stroke:var(--hot);stroke-opacity:1;stroke-width:3;stroke-dasharray:none}
 .cp{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3;opacity:.8}
 .swf{fill:var(--swf);fill-opacity:.85;stroke:var(--land);stroke-width:1}
 .gb{fill:var(--green);fill-opacity:.55;stroke:var(--green);stroke-width:1}
 .gb.cp-member{fill-opacity:.9}
-.ch{fill:var(--pink);stroke:var(--land);stroke-width:1}
+.ch{fill:var(--hot);stroke:var(--land);stroke-width:1}
 .port{fill:var(--land);stroke:var(--ink);stroke-width:2}
 .us{fill:none;stroke:var(--soft);stroke-width:2;stroke-dasharray:3 3}
-.fence{fill:var(--pink);fill-opacity:.12;stroke:var(--pink);stroke-width:2;stroke-dasharray:6 4}
+.fence{fill:var(--hot);fill-opacity:.12;stroke:var(--hot);stroke-width:2;stroke-dasharray:6 4}
 .lbl{font:500 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;stroke-linejoin:round}
 .lbl.big{font-weight:600}
 svg *{vector-effect:non-scaling-stroke}
@@ -48,7 +50,7 @@ svg *{vector-effect:non-scaling-stroke}
 <style>
 #story{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh;padding:0 max(4vw,16px)}
 .step{min-height:100vh;display:flex;align-items:center;padding:20vh 0}
-.card{width:min(440px,100%);background:var(--card);backdrop-filter:blur(6px);border-radius:14px;padding:26px 28px;box-shadow:0 10px 40px rgba(6,34,46,.14);border:1px solid var(--coast)}
+.card{width:min(440px,100%);background:var(--card);backdrop-filter:blur(6px);border-radius:14px;padding:26px 28px;box-shadow:0 10px 40px rgba(24,70,120,.16);border:1px solid var(--coast)}
 .card p{margin:0 0 .9em}.card p:last-child{margin:0}
 .card h2{font-size:clamp(24px,3vw,32px)}
 .card h1{font-size:clamp(34px,5vw,52px)}
@@ -61,6 +63,22 @@ svg *{vector-effect:non-scaling-stroke}
 .key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .note{font-size:13px;color:var(--soft)}
 .first .card{width:min(560px,100%)}
+.brandchip{position:fixed;top:14px;right:14px;z-index:5;display:flex;align-items:center;gap:8px;background:var(--navy);color:var(--cream);border-radius:12px;padding:5px 12px 5px 6px;text-decoration:none;font:800 15px/1 Fraunces,Georgia,serif;box-shadow:0 6px 20px rgba(24,70,120,.25)}
+.brandchip img{width:34px;height:auto}
+.hero-logo{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.hero-logo img{width:76px;height:auto}
+.hero-logo span{font:800 20px/1.1 Fraunces,Georgia,serif;color:var(--ink)}
+.hero-logo small{display:block;font:500 12px Inter,sans-serif;color:var(--soft);letter-spacing:.04em;margin-top:3px}
+.card{border-top:4px solid var(--teal)}
+.fig-row div{border-top-color:var(--navy)}
+footer.brand{position:relative;z-index:1;background:#184678;color:#FFF6E9;padding:28px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;font-size:14px}
+footer.brand img{width:48px;height:auto}
+footer.brand strong{font:800 18px Fraunces,Georgia,serif}
+footer.brand .badge{opacity:.85}
+footer.brand .disc{flex-basis:100%;font-size:12px;opacity:.8;margin:0}
+footer.brand .sw{display:flex;gap:6px;margin-left:auto}
+footer.brand .sw i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(255,246,233,.5)}
+@media(max-width:700px){.brandchip{top:auto;bottom:12px;right:12px;font-size:13px}.brandchip img{width:28px}footer.brand .sw{margin-left:0}}
 @media(max-width:700px){
  #mapwrap{height:58vh;height:58svh}
  #story{margin-top:0;padding-top:0}
@@ -69,13 +87,15 @@ svg *{vector-effect:non-scaling-stroke}
  .card{padding:20px}
 }
 </style>
+<a class="brandchip" href="../" aria-label="Blue Lamb Ventures story maps home"><img src="../assets/blv-lamb-64.png" alt="">Blue Lamb Ventures</a>
 <main id="story">
  <section class="step first" data-s="0"><div class="card">
+  <div class="hero-logo"><img src="../assets/blv-lamb-256.png" alt="Blue Lamb Ventures lamb logo"><span>Blue Lamb Ventures<small>Technology • Capital • Community</small></span></div>
   <div class="stop">A story map</div>
   <h1>Mapping a multipolar world</h1>
   <p>About a year ago, I went to Singapore to explore the growing trade relationships between Southeast Asia and Canada and Mexico. That trip turned into a research rabbit hole, and then into this map.</p>
   <p>My lens is <b>multipolarity</b>: economic power no longer sits in one or two places. It's spreading across many centers, and they're increasingly connecting with each other directly. Scroll to follow the money and the ships.</p>
-  <ul class="key"><li><i style="background:var(--swf)"></i>Sovereign wealth funds</li><li><i style="background:var(--green)"></i>Sovereign green bonds</li><li><i style="background:var(--pink)"></i>Chokepoints</li><li><i style="border:2px dashed var(--ink);border-radius:0;height:0;width:16px"></i>Shipping lanes</li></ul>
+  <ul class="key"><li><i style="background:var(--swf)"></i>Sovereign wealth funds</li><li><i style="background:var(--green)"></i>Sovereign green bonds</li><li><i style="background:var(--hot)"></i>Chokepoints</li><li><i style="border:2px dashed var(--ink);border-radius:0;height:0;width:16px"></i>Shipping lanes</li></ul>
  </div></section>
 
  <section class="step" data-s="1"><div class="card">
@@ -89,7 +109,7 @@ svg *{vector-effect:non-scaling-stroke}
  <section class="step" data-s="2"><div class="card">
   <div class="stop">Stop 2 · Strait of Malacca</div>
   <h2>The narrow lane the world depends on</h2>
-  <p>Most ship traffic between Asia and Europe or the Middle East squeezes through this strait, right past Singapore. The pink line is the main Asia-to-Europe route. It passes four of the chokepoints on this map.</p>
+  <p>Most ship traffic between Asia and Europe or the Middle East squeezes through this strait, right past Singapore. The teal line is the main Asia-to-Europe route. It passes four of the chokepoints on this map.</p>
   <p>Whoever sits beside a chokepoint has leverage. In a multipolar world, geography is strategy.</p>
  </div></section>
 
@@ -133,7 +153,7 @@ svg *{vector-effect:non-scaling-stroke}
   <div class="stop">Stop 8 · Hyperlocal</div>
   <h2>Where global shifts land</h2>
   <p>Tariffs, inflation and new forms of money like crypto all travel along these routes and end up at local ports, in local jobs and in the prices on local shelves.</p>
-  <p>The pink zone is an idea: a <b>geofenced green bond</b>. Every dollar is tied to a mapped place like this port, and sensors inside the boundary track air quality and emissions. A bond you can check on a map.</p>
+  <p>The teal zone is an idea: a <b>geofenced green bond</b>. Every dollar is tied to a mapped place like this port, and sensors inside the boundary track air quality and emissions. A bond you can check on a map.</p>
  </div></section>
 
  <section class="step" data-s="9"><div class="card">
@@ -144,6 +164,13 @@ svg *{vector-effect:non-scaling-stroke}
   <p class="note">Figures are approximate, drawn from my research map of 6 Southeast Asian sovereign funds and 57 sovereign green bond issuers. Shipping routes are simplified.</p>
  </div></section>
 </main>
+<footer class="brand">
+ <img src="../assets/blv-lamb-64.png" alt="Blue Lamb Ventures lamb logo">
+ <strong>Blue Lamb Ventures</strong>
+ <span class="badge">Powered by Blue Lamb Ventures | Technology • Capital • Community</span>
+ <span class="sw" aria-label="Brand palette"><i style="background:#184678"></i><i style="background:#31A1C2"></i><i style="background:#709EDA"></i><i style="background:#6D8C2E"></i><i style="background:#FFF6E9"></i></span>
+ <p class="disc">Illustrative visualization by Blue Lamb Ventures. Figures are approximate and drawn from public sources; shipping routes are simplified. Base map: Natural Earth.</p>
+</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
