@@ -66,7 +66,7 @@ svg *{vector-effect:non-scaling-stroke}
 .brandchip{position:fixed;top:14px;right:14px;z-index:5;display:flex;align-items:center;gap:8px;background:var(--navy);color:var(--cream);border-radius:12px;padding:5px 12px 5px 6px;text-decoration:none;font:800 15px/1 Fraunces,Georgia,serif;box-shadow:0 6px 20px rgba(24,70,120,.25)}
 .brandchip img{width:34px;height:auto}
 .hero-logo{display:flex;align-items:center;gap:12px;margin:0 0 14px}
-.hero-logo img{width:76px;height:auto}
+.hero-logo picture{flex:none}.hero-logo img{display:block;width:76px;height:auto}
 .hero-logo span{font:800 20px/1.1 Fraunces,Georgia,serif;color:var(--ink)}
 .hero-logo small{display:block;font:500 12px Inter,sans-serif;color:var(--soft);letter-spacing:.04em;margin-top:3px}
 .card{border-top:4px solid var(--teal)}
@@ -85,10 +85,10 @@ footer.brand .disc{flex-basis:100%;font-size:12px;opacity:.8;margin:0}
  .card{padding:20px}
 }
 </style>
-<a class="brandchip" href="../" aria-label="Blue Lamb Ventures story maps home"><img src="../assets/blv-lamb-64.png" alt="">Blue Lamb Ventures</a>
+<a class="brandchip" href="../" aria-label="Blue Lamb Ventures story maps home"><img src="../assets/blv-lamb-64-light.png" alt="">Blue Lamb Ventures</a>
 <main id="story">
  <section class="step first" data-s="0"><div class="card">
-  <div class="hero-logo"><img src="../assets/blv-lamb-256.png" alt="Blue Lamb Ventures lamb logo"><span>Blue Lamb Ventures<small>Technology • Capital • Community</small></span></div>
+  <div class="hero-logo"><picture><source srcset="../assets/blv-lamb-256-light.png" media="(prefers-color-scheme: dark)"><img src="../assets/blv-lamb-256.png" alt="Blue Lamb Ventures lamb logo"></picture><span>Blue Lamb Ventures<small>Technology • Capital • Community</small></span></div>
   <div class="stop">A story map</div>
   <h1>Mapping a multipolar world</h1>
   <p>About a year ago, I went to Singapore to explore the growing trade relationships between Southeast Asia and Canada and Mexico. That trip turned into a research rabbit hole, and then into this map.</p>
@@ -163,7 +163,7 @@ footer.brand .disc{flex-basis:100%;font-size:12px;opacity:.8;margin:0}
  </div></section>
 </main>
 <footer class="brand">
- <img src="../assets/blv-lamb-64.png" alt="Blue Lamb Ventures lamb logo">
+ <img src="../assets/blv-lamb-64-light.png" alt="Blue Lamb Ventures lamb logo">
  <strong>Blue Lamb Ventures</strong>
  <span class="badge">Powered by Blue Lamb Ventures | Technology • Capital • Community</span>
  <p class="disc">Illustrative visualization by Blue Lamb Ventures. Figures are approximate and drawn from public sources; shipping routes are simplified. Base map: Natural Earth.</p>

@@ -15,7 +15,7 @@ header.brand img{width:48px;height:auto}
 .tag{font-size:13px;opacity:.85;margin-left:auto}
 main{flex:1;width:100%;padding-block:clamp(32px,6vw,72px)}
 .hero{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin:0 0 40px}
-.hero img{width:min(180px,40vw);height:auto}
+.hero picture{display:block;flex:none}.hero img{display:block;width:min(180px,40vw);height:auto}
 .hero div{flex:1 1 320px}
 h1{font:600 clamp(34px,5vw,52px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px}
 .intro{max-width:620px;color:var(--soft);margin:0}
@@ -30,9 +30,9 @@ footer{background:var(--navy);color:var(--cream);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:22px}
 footer strong{font:800 17px Fraunces,Georgia,serif}
 </style></head><body>
-<header class="brand"><div class="wrap"><img src="assets/blv-lamb-64.png" alt="Blue Lamb Ventures lamb logo"><span class="wordmark">Blue Lamb Ventures</span><span class="tag">Technology • Capital • Community</span></div></header>
+<header class="brand"><div class="wrap"><img src="assets/blv-lamb-64-light.png" alt="Blue Lamb Ventures lamb logo"><span class="wordmark">Blue Lamb Ventures</span><span class="tag">Technology • Capital • Community</span></div></header>
 <main>
-<div class="hero"><img src="assets/blv-lamb.png" alt="Blue Lamb Ventures lamb and wordmark"><div>
+<div class="hero"><picture><source srcset="assets/blv-lamb-light.png" media="(prefers-color-scheme: dark)"><img src="assets/blv-lamb.png" alt="Blue Lamb Ventures lamb and wordmark"></picture><div>
 <h1>Story maps</h1>
 <p class="intro">Research on multipolarity, global capital and trade, told as maps you scroll through.</p>
 </div></div>
