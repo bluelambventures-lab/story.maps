@@ -1,0 +1,7 @@
+data/*/raw/
+.env
+*.env
+data/client/
+data/private/
+.DS_Store
+node_modules/

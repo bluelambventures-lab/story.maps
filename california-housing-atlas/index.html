@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>California Housing Atlas | Blue Lamb Ventures</title>
+<link rel="icon" href="../assets/blv-lamb-64.png">
+<meta name="description" content="Companion atlas to the Blue Lamb Ventures California Housing Ecosystem Report 2026: five prosperity zones where data centers, ports and minerals investment meet housing pressure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Blue Lamb Ventures · California Housing Atlas
+   Companion to the California Housing Ecosystem Report 2026 (chapters 5 and 6).
+   Same build as multipolar-world: a sticky d3 map with story cards scrolling over it.
+   Themes: Technology = teal, Capital = olive, Community = navy/periwinkle. */
+:root{color-scheme:light dark;--navy:#184678;--teal:#31A1C2;--peri:#709EDA;--olive:#6D8C2E;--cream:#FFF6E9;
+ --sea:light-dark(#e2ebf8,#0b2442);--land:light-dark(#FFF6E9,#184678);--coast:light-dark(#b3c9ea,#2f5f97);
+ --ink:light-dark(#184678,#FFF6E9);--soft:light-dark(#44617f,#bccfec);--card:light-dark(rgba(255,250,243,.95),rgba(11,36,66,.93));
+ --hot:light-dark(#2490b0,#31A1C2);--green:light-dark(#6D8C2E,#9dbf55);--panel:light-dark(rgba(255,250,243,.96),rgba(11,36,66,.95))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#mapwrap{position:sticky;top:0;height:100vh;height:100svh;width:100%;z-index:0}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.county{stroke:var(--coast);stroke-width:.7;transition:fill .5s}
+.county:hover,.county.sel{stroke:var(--ink);stroke-width:2}
+.zone{fill:var(--hot);fill-opacity:.08;stroke:var(--hot);stroke-width:2;stroke-dasharray:6 4;pointer-events:none}
+.zone.on{fill-opacity:.16;stroke-width:3}
+.site{stroke:var(--land);stroke-width:1.2;pointer-events:none}
+.site.port,.site.shipyard{fill:var(--land);stroke:var(--ink);stroke-width:2}
+.site.wind{fill:var(--hot)}
+.site.data_center{fill:var(--teal);stroke:var(--ink);stroke-width:1.2}
+.site.minerals{fill:var(--green)}
+.site.grant{fill:var(--olive)}
+.cap{fill:var(--green);fill-opacity:.35;stroke:var(--green);stroke-width:1.5;pointer-events:none}
+.lbl{font:500 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.lbl.big{font-weight:600}
+svg *{vector-effect:non-scaling-stroke}
+.layer{transition:opacity .6s}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px}
+
+/* theme switch + legend */
+#panel{position:absolute;right:14px;top:70px;z-index:3;width:min(300px,calc(100% - 28px));background:var(--panel);border:1px solid var(--coast);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(24,70,120,.18);font-size:13px}
+#panel .seg{display:flex;gap:4px;margin:0 0 10px}
+#panel button{font:600 11.5px Inter,sans-serif;border:1px solid var(--coast);background:transparent;color:var(--ink);border-radius:8px;padding:6px 6px;cursor:pointer;white-space:nowrap;flex:1 1 auto}
+#panel button[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
+#panel .ttl{font-weight:600;margin:0 0 2px}
+#panel .src{color:var(--soft);font-size:12px;margin:4px 0 0}
+#ramp{display:flex;height:10px;border-radius:3px;overflow:hidden;margin:6px 0 2px}
+#ramp i{flex:1}
+#rampl{display:flex;justify-content:space-between;color:var(--soft);font-size:12px}
+#tip{position:fixed;z-index:6;pointer-events:none;background:var(--panel);border:1px solid var(--coast);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(24,70,120,.2);opacity:0;transition:opacity .15s;max-width:260px}
+#tip b{font:600 15px "Space Grotesk",sans-serif}
+#tip .t{color:var(--soft);font-size:12px;margin-bottom:4px}
+#tip td{padding:0 8px 0 0}#tip td:last-child{text-align:right;font-weight:600;padding:0}
+
+#story{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh;padding:0 max(4vw,16px);pointer-events:none}
+.step{min-height:100vh;display:flex;align-items:center;padding:20vh 0}
+.card{pointer-events:auto;width:min(440px,100%);background:var(--card);backdrop-filter:blur(6px);border-radius:14px;padding:26px 28px;box-shadow:0 10px 40px rgba(24,70,120,.16);border:1px solid var(--coast);border-top:4px solid var(--teal)}
+.card.capital{border-top-color:var(--olive)}.card.community{border-top-color:var(--peri)}
+.card p{margin:0 0 .9em}.card p:last-child{margin:0}
+.card h2{font-size:clamp(24px,3vw,32px)}
+.card h1{font-size:clamp(34px,5vw,52px)}
+.stop{font-size:13px;color:var(--soft);margin-bottom:8px;font-weight:500}
+.fig-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0}
+.fig-row div{border-top:2px solid var(--navy);padding-top:6px}
+:root .fig-row div{border-top-color:var(--ink)}
+.fig-row b{display:block;font:600 24px "Space Grotesk",sans-serif;white-space:nowrap}
+.fig-row span{font-size:13px;color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;margin:12px 0 0;padding:0;list-style:none}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.note{font-size:13px;color:var(--soft)}
+.tag3{display:inline-block;font:600 11px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-right:4px}
+.t-tech{background:var(--teal);color:#0b2442}.t-cap{background:var(--olive);color:#FFF6E9}.t-com{background:var(--peri);color:#0b2442}
+.first .card{width:min(560px,100%)}
+.brandchip{position:fixed;top:14px;right:14px;z-index:5;display:flex;align-items:center;gap:8px;background:var(--navy);color:var(--cream);border-radius:12px;padding:5px 12px 5px 6px;text-decoration:none;font:800 15px/1 Fraunces,Georgia,serif;box-shadow:0 6px 20px rgba(24,70,120,.25)}
+.brandchip img{width:34px;height:auto}
+.hero-logo{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.hero-logo picture{flex:none}.hero-logo img{display:block;width:76px;height:auto}
+.hero-logo span{font:800 20px/1.1 Fraunces,Georgia,serif;color:var(--ink)}
+.hero-logo small{display:block;font:500 12px Inter,sans-serif;color:var(--soft);letter-spacing:.04em;margin-top:3px}
+footer.brand{position:relative;z-index:1;background:#184678;color:#FFF6E9;padding:28px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;font-size:14px}
+footer.brand img{width:48px;height:auto}
+footer.brand strong{font:800 18px Fraunces,Georgia,serif}
+footer.brand .badge{opacity:.85}
+footer.brand .disc{flex-basis:100%;font-size:12px;opacity:.8;margin:0}
+footer.brand a{color:#FFF6E9}
+@media(max-width:700px){
+ .brandchip{top:auto;bottom:12px;right:12px;font-size:13px}.brandchip img{width:28px}
+ #mapwrap{height:62vh;height:62svh}
+ #panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;padding:8px 10px}
+ #panel .src,#panel .ttl{display:none}
+ #story{margin-top:0;padding-top:0}
+ .step{min-height:auto;padding:0 0 40vh}
+ .step:first-child{padding-top:0;margin-top:-6vh}
+ .card{padding:20px}
+}
+</style>
+</head>
+<body>
+<a class="brandchip" href="../" aria-label="Blue Lamb Ventures story maps home"><img src="../assets/blv-lamb-64-light.png" alt="">Blue Lamb Ventures</a>
+
+<div id="mapwrap">
+ <svg id="map" role="img" aria-label="Map of California's 58 counties with prosperity zones, data center, port and minerals sites, shaded by the selected theme"></svg>
+ <div id="loading">Loading the atlas…</div>
+ <div id="panel" aria-label="Map layers">
+  <div class="seg" role="group" aria-label="Theme">
+   <button data-theme="tech" aria-pressed="false">Tech</button>
+   <button data-theme="capital" aria-pressed="false">Capital</button>
+   <button data-theme="community" aria-pressed="false">Community</button>
+   <button data-theme="overlap" aria-pressed="false">Overlap</button>
+  </div>
+  <div class="ttl" id="lt"></div>
+  <div id="ramp"></div><div id="rampl"><span id="l0"></span><span id="l1"></span></div>
+  <div class="src" id="ls"></div>
+ </div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<main id="story">
+ <section class="step first" data-s="0"><div class="card">
+  <div class="hero-logo"><picture><source srcset="../assets/blv-lamb-256-light.png" media="(prefers-color-scheme: dark)"><img src="../assets/blv-lamb-256.png" alt="Blue Lamb Ventures lamb logo"></picture><span>Blue Lamb Ventures<small>Technology • Capital • Community</small></span></div>
+  <div class="stop">Companion to the California Housing Ecosystem Report 2026</div>
+  <h1>California Housing Atlas</h1>
+  <p>California is in the early years of a new industrial revolution. Data centers, ports, shipyards and minerals sites are being built or rebuilt across the state, and every one of them needs workers who can afford to live nearby.</p>
+  <p>This atlas maps where that investment is landing against the housing pressure already there, so coalitions can plan housing <b>before</b> the ribbon-cutting, not after. Scroll to begin. Hover any county for its numbers.</p>
+  <ul class="key"><li><i style="background:var(--teal);border-radius:2px"></i>Data centers</li><li><i style="background:var(--land);border:2px solid var(--ink)"></i>Ports and shipyards</li><li><i style="background:var(--hot)"></i>Offshore wind</li><li><i style="background:var(--green);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Critical minerals</li></ul>
+ </div></section>
+
+ <section class="step" data-s="1"><div class="card">
+  <div class="stop">Pillar IV · Prosperity zones</div>
+  <h2>Five places where investment is about to arrive</h2>
+  <p>A prosperity zone is a place where major investment is coming and where residents, lenders and employers can plan housing before it does. California has three kinds today: <b>data center corridors</b>, <b>port and shipbuilding districts</b> and <b>critical minerals towns</b>.</p>
+  <p>The dashed circles mark the five zones the report names as places to start organizing now, because their investment signals are already public.</p>
+  <p class="note">A Blue Lamb Ventures planning concept, not the federal Maritime Prosperity Zones in H.R. 9911.</p>
+ </div></section>
+
+ <section class="step" data-s="2"><div class="card">
+  <div class="stop"><span class="tag3 t-tech">Technology</span> Where computing is concentrating</div>
+  <h2>Data centers cluster in the Bay Area and Los Angeles</h2>
+  <p>Counties are shaded by the number of private businesses in computing infrastructure, data processing and web hosting (NAICS 518), from BLS's 2024 count of employers.</p>
+  <div class="fig-row"><div><b data-v="06085.dc_estabs"></b><span>NAICS 518 businesses in Santa Clara County</span></div><div><b>12.7 GW</b><span>PG&amp;E data center queue in June 2026, up from 5.1 in March</span></div><div><b>~10%</b><span>of state electricity load by 2036 (CEC forecast)</span></div></div>
+  <p>Santa Clara County holds 75 data centers, second only to Loudoun County, Virginia. Growth is reaching beyond the Bay: a 330 MW campus is proposed in Imperial County, and the Port of Stockton already hosts a floating data center.</p>
+ </div></section>
+
+ <section class="step" data-s="3"><div class="card capital">
+  <div class="stop"><span class="tag3 t-cap">Capital</span> Where money is landing</div>
+  <h2>Billions are going into the waterfront</h2>
+  <p>Green circles are sized by public capital already committed or budgeted at each port. Counties are shaded by how much mid-tier home values rose since December 2019, which shows where capital has already pushed prices up.</p>
+  <div class="fig-row"><div><b>$4.7B</b><span>Pier Wind terminal (proposed)</span></div><div><b>$3.4B</b><span>Port of LA FY26/27 budget</span></div><div><b>$3.3B</b><span>Long Beach 10-year program</span></div></div>
+  <p>Federal direct funding has become less reliable since 2025. The report's answer is to build each zone's capital stack on money California controls, with federal credits as accelerators.</p>
+ </div></section>
+
+ <section class="step" data-s="4"><div class="card community">
+  <div class="stop"><span class="tag3 t-com">Community</span> Who is already under pressure</div>
+  <h2>Most renters in the zone counties are already cost-burdened</h2>
+  <p>Counties are shaded by the share of renter households paying 30% or more of their income on rent (ACS 2019–2023). Hover a county for its foreign-born share as well: immigrant workers are more than 40% of California's construction workforce.</p>
+  <div class="fig-row"><div><b data-v="06095.burden" data-u="%"></b><span>Solano renters cost-burdened</span></div><div><b data-v="06037.burden" data-u="%"></b><span>Los Angeles</span></div><div><b data-v="06025.burden" data-u="%"></b><span>Imperial</span></div></div>
+  <p>New investment can bring displacement before prosperity. The households most exposed are the ones closest to the sites.</p>
+ </div></section>
+
+ <section class="step" data-s="5"><div class="card">
+  <div class="stop">Zone 1 · San Pedro Bay: Wilmington, San Pedro, West Long Beach</div>
+  <h2>The busiest port complex in the country</h2>
+  <p>Two port capital programs and a proposed offshore wind terminal sit beside environmental justice neighborhoods. A $412 million federal Clean Ports grant includes $50 million for community-led programs, a tool already in place.</p>
+  <div class="fig-row"><div><b data-v="06037.burden" data-u="%"></b><span>LA County renters cost-burdened</span></div><div><b data-v="06037.pti" data-u="×"></b><span>home value to income</span></div><div><b data-v="06037.foreign_born" data-u="%"></b><span>foreign-born</span></div></div>
+ </div></section>
+
+ <section class="step" data-s="6"><div class="card">
+  <div class="stop">Zone 2 · Vallejo and Mare Island, Solano County</div>
+  <h2>A shipyard looking for a workforce</h2>
+  <p>The 350-acre former shipyard has four dry docks and is seeking partners as federal shipbuilding policy shifts. A shipyard workforce would need housing in a market with little new supply.</p>
+  <p>Philadelphia is the model: a layered $24 million package around a submarine plant, with tax credit equity, a community lender and job training. Neither Philadelphia deal included housing. That is the gap California can fill.</p>
+  <div class="fig-row"><div><b data-v="06095.burden" data-u="%"></b><span>Solano renters cost-burdened</span></div><div><b data-v="06095.rent" data-u="$"></b><span>median gross rent</span></div></div>
+ </div></section>
+
+ <section class="step" data-s="7"><div class="card">
+  <div class="stop">Zone 3 · West Oakland and the South Bay corridor</div>
+  <h2>Where ports and compute share a grid</h2>
+  <p>The Port of Oakland holds a $322 million Clean Ports grant, and Silicon Valley Power expects its load to double by 2035. Some of the state's highest housing costs meet utility rate pressure from new load.</p>
+  <div class="fig-row"><div><b data-v="06085.pti" data-u="×"></b><span>Santa Clara value to income</span></div><div><b data-v="06001.pti" data-u="×"></b><span>Alameda</span></div><div><b data-v="06085.foreign_born" data-u="%"></b><span>Santa Clara foreign-born</span></div></div>
+  <p>Seven 2026 state laws now require data centers to pay their share of grid and wildfire costs. The next question is whether some of that value reaches host communities.</p>
+ </div></section>
+
+ <section class="step" data-s="8"><div class="card">
+  <div class="stop">Zone 4 · Imperial County: Lithium Valley</div>
+  <h2>A revenue stream already written into law</h2>
+  <p>Commercial lithium extraction is expected around 2028, and a 330 MW data center is proposed. Low-income communities here have high asthma rates and thin housing stock.</p>
+  <p>California's lithium excise tax sends most of its revenue to named Imperial County communities: the closest thing the state has to a prosperity zone revenue stream.</p>
+  <div class="fig-row"><div><b data-v="06025.zhvi_chg" data-u="%" data-p="+"></b><span>home values since Dec. 2019</span></div><div><b data-v="06025.income" data-u="$"></b><span>median household income</span></div></div>
+ </div></section>
+
+ <section class="step" data-s="9"><div class="card">
+  <div class="stop">Zone 5 · Desert minerals towns: Boron, Trona, Mountain Pass</div>
+  <h2>Protection when investment leaves, too</h2>
+  <p>Rio Tinto's borate operation in Boron, a town of about 2,000, is for sale. Trona lost 300 jobs in February 2026. The Defense Department took a $400 million stake in the Mountain Pass rare-earth mine.</p>
+  <p>Single-employer towns swing between boom and bust. Home repair and acquisition funds can move before ownership or federal money changes hands.</p>
+  <div class="fig-row"><div><b data-v="06029.zhvi_chg" data-u="%" data-p="+"></b><span>Kern home values since 2019</span></div><div><b data-v="06071.zhvi_chg" data-u="%" data-p="+"></b><span>San Bernardino</span></div></div>
+ </div></section>
+
+ <section class="step" data-s="10"><div class="card">
+  <div class="stop"><span class="tag3 t-tech">Tech</span><span class="tag3 t-cap">Capital</span><span class="tag3 t-com">Community</span></div>
+  <h2>Where all three levers meet</h2>
+  <p>The overlap view gives each county one point per theme where it ranks high: a data center cluster (25+ NAICS 518 businesses), top-third home value growth and top-third renter cost burden.</p>
+  <p><b><span id="n3"></span> counties score all three</b>, all of them in Southern California. These are the places where the report's equation, flexible capital + community engagement + sectoral data = power, has the most to do.</p>
+  <p class="note">An illustrative index for storytelling, not a ranking or an underwriting score.</p>
+ </div></section>
+
+ <section class="step" data-s="11"><div class="card">
+  <div class="stop">What comes next</div>
+  <h2>An atlas built to grow</h2>
+  <p>This first edition maps public data only. The next layers the report calls for: CDFI headquarters and Investment Area tracts, nonprofit developers near each port, and the full 115-site data center register, so coalitions can see where capital, community and data are already present and where they are missing.</p>
+  <p>Any shared dataset will be governed with residents' data rights in mind, especially for immigrant and other heavily surveilled communities.</p>
+  <p class="note">Sources: BLS QCEW 2024 (NAICS 518); ACS 2019–2023 5-year (B25070, B05002); Zillow ZHVI; U.S. Census Bureau county boundaries; site figures from the report's cited public sources. Marker locations are approximate. Rebuild with <code>tools/california-housing-atlas/build_data.py</code>.</p>
+ </div></section>
+</main>
+
+<footer class="brand">
+ <img src="../assets/blv-lamb-64-light.png" alt="Blue Lamb Ventures lamb logo">
+ <strong>Blue Lamb Ventures</strong>
+ <span class="badge">Powered by Blue Lamb Ventures | Technology • Capital • Community</span>
+ <p class="disc">Illustrative visualization by Blue Lamb Ventures. Data aggregated/anonymized to protect client privacy. County-level public data only; cells suppressed by the source stay "Not published" and are never estimated. Site markers are approximate.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="atlas-data.js"></script>
+<script>
+{
+const A=window.ATLAS, C=A.counties, SITES=A.sites;
+const counties=topojson.feature(A.topo,A.topo.objects.counties).features;
+const ZONES=[
+ {id:"sanpedro",name:"San Pedro Bay",c:[-118.24,33.76],r:.22},
+ {id:"vallejo",name:"Vallejo & Mare Island",c:[-122.25,38.1],r:.18},
+ {id:"oakland",name:"West Oakland & South Bay",c:[-122.08,37.6],r:.42},
+ {id:"imperial",name:"Lithium Valley",c:[-115.6,33.05],r:.4},
+ {id:"desert",name:"Desert minerals towns",c:[-116.6,35.4],r:1.15}
+];
+const fmt={pct:v=>v==null?"Not published":v.toFixed(1)+"%",int:v=>v==null?"Not published":d3.format(",")(v),usd:v=>v==null?"Not published":"$"+d3.format(",")(v),x:v=>v==null?"Not published":v.toFixed(1)+"×"};
+// themes: value accessor, color range end, legend
+const THEMES={
+ tech:{key:"dc_estabs",title:"Data processing & hosting businesses",src:"BLS QCEW 2024, NAICS 518, private",hue:"#31A1C2",log:true,lo:"0",hi:"700+"},
+ capital:{key:"zhvi_chg",title:"Home value change since Dec. 2019",src:"Zillow ZHVI, mid-tier homes",hue:"#6D8C2E",dom:[0,70],lo:"0%",hi:"+70%"},
+ community:{key:"burden",title:"Renters paying 30%+ of income on rent",src:"ACS 2019–2023 5-year, B25070",hue:"#184678",dom:[35,62],lo:"35%",hi:"62%"},
+ overlap:{key:"overlap",title:"Themes where the county ranks high",src:"Illustrative index: Tech + Capital + Community",hue:"#184678",dom:[0,3],steps:4,lo:"0",hi:"3 of 3"}
+};
+// per stop: bounds (zone id, fips list or null for state), layers on, theme
+const S=[
+ {b:null,on:["sites"],theme:"overlap",lbl:[]},
+ {b:null,on:["sites","zones"],theme:"overlap",lbl:["zones"]},
+ {b:null,on:["sites"],theme:"tech",lbl:["dc"]},
+ {b:null,on:["cap"],theme:"capital",lbl:["cap"]},
+ {b:null,on:["zones"],theme:"community",lbl:["zones"]},
+ {b:"sanpedro",on:["sites","zones","cap"],theme:"community",lbl:["sites:sanpedro"],zone:"sanpedro",pad:1.2},
+ {b:"vallejo",on:["sites","zones"],theme:"community",lbl:["sites:vallejo"],zone:"vallejo",pad:1.5},
+ {b:"oakland",on:["sites","zones","cap"],theme:"tech",lbl:["sites:oakland"],zone:"oakland",pad:.5},
+ {b:"imperial",on:["sites","zones"],theme:"capital",lbl:["sites:imperial"],zone:"imperial",pad:.6},
+ {b:"desert",on:["sites","zones"],theme:"capital",lbl:["sites:desert"],zone:"desert",pad:.25},
+ {b:null,on:["zones"],theme:"overlap",lbl:["o3"]},
+ {b:null,on:["sites","zones"],theme:"overlap",lbl:[]}
+];
+const dark=()=>matchMedia("(prefers-color-scheme: dark)").matches;
+function scale(t){
+ const T=THEMES[t],dk=dark();
+ const stops={tech:["#f4efe4","#9fd3e2","#1f86a5"],capital:["#f4efe4","#c4d49a","#56751f"],community:["#f4efe4","#9dbbe6","#184678"],overlap:["#f4efe4","#9dbbe6","#184678"]}[t];
+ const dstops={tech:["#1d4670","#2f7fa0","#7fd3ea"],capital:["#1d4670","#6b8a3f","#c8e08a"],community:["#1d4670","#5a86c4","#d6e4fa"],overlap:["#1d4670","#5a86c4","#d6e4fa"]}[t];
+ const ip=d3.interpolateRgbBasis(dk?dstops:stops);
+ if(T.log){const s=d3.scaleSymlog().domain([0,700]).range([0,1]).clamp(true);return v=>ip(s(v||0))}
+ if(T.steps){return v=>ip(v/3)}
+ const s=d3.scaleLinear().domain(T.dom).range([0,1]).clamp(true);
+ return v=>v==null?(dark()?"#24486e":"#e6e1d6"):ip(s(v));
+}
+const svg=d3.select("#map"), g=svg.append("g"), L={};
+["base","zones","cap","sites","labels"].forEach(k=>L[k]=g.append("g").attr("class","layer"));
+const proj=d3.geoConicConformal().parallels([34,40.5]).rotate([120,0]);
+const path=d3.geoPath(proj);
+const capScale=d3.scaleSqrt().domain([0,4700]).range([0,30]);
+const tip=document.getElementById("tip");
+let W=0,H=0,cur=0,K=1,X=0,Y=0,theme="overlap",userTheme=null;
+
+// fill the numbers in the story cards from the data, so text and map never disagree
+document.querySelectorAll("[data-v]").forEach(el=>{
+ const [f,k]=el.dataset.v.split("."),v=C[f][k],u=el.dataset.u||"",p=el.dataset.p||"";
+ el.textContent=v==null?"n/a":u==="$"?"$"+d3.format(",")(v):p+(Number.isInteger(v)?d3.format(",")(v):v.toFixed(u==="×"?1:0))+(u==="$"?"":u);
+});
+document.getElementById("n3").textContent=Object.values(C).filter(c=>c.overlap===3).length;
+
+function siteShape(d,k){
+ const s=d.kind==="minerals"?d3.symbolTriangle:d.kind==="data_center"?d3.symbolSquare:d3.symbolCircle;
+ const a=(d.kind==="port"||d.kind==="shipyard")?70:60;
+ return d3.symbol(s,a/(k*k))();
+}
+function build(){
+ W=svg.node().clientWidth;H=svg.node().clientHeight;
+ proj.fitExtent([[10,10],[W-10,H-10]],{type:"FeatureCollection",features:counties});
+ g.selectAll("g.layer").selectAll("*").remove();
+ L.base.selectAll("path").data(counties).join("path").attr("class","county").attr("d",path)
+  .on("pointermove",(e,d)=>showTip(e,d)).on("pointerleave",()=>{tip.style.opacity=0});
+ L.zones.selectAll("path").data(ZONES).join("path").attr("class","zone").attr("data-id",d=>d.id).attr("d",d=>path(d3.geoCircle().center(d.c).radius(d.r)()));
+ L.cap.selectAll("circle").data(SITES.filter(d=>d.usd_m&&d.kind!=="minerals")).join("circle").attr("class","cap")
+  .attr("data-r",d=>capScale(d.usd_m)).attr("cx",d=>proj([d.lon,d.lat])[0]).attr("cy",d=>proj([d.lon,d.lat])[1]);
+ L.sites.selectAll("path").data(SITES.filter(d=>d.kind!=="grant")).join("path").attr("class",d=>"site "+d.kind)
+  .attr("transform",d=>`translate(${proj([d.lon,d.lat])})`);
+ const ld=document.getElementById("loading");if(ld)ld.remove();
+ apply(cur,false);
+}
+function showTip(e,d){
+ const c=C[d.properties.fips];if(!c)return;
+ tip.innerHTML=`<b>${c.name} County</b><div class="t">${c.type} · ${d3.format(",")(c.pop)} residents (2024)</div><table>
+ <tr><td>Data processing & hosting businesses</td><td>${fmt.int(c.dc_estabs)}</td></tr>
+ <tr><td>Home value change since 2019</td><td>${c.zhvi_chg==null?"Not published":(c.zhvi_chg>0?"+":"")+c.zhvi_chg.toFixed(1)+"%"}</td></tr>
+ <tr><td>Home value to income</td><td>${fmt.x(c.pti)}</td></tr>
+ <tr><td>Renters cost-burdened</td><td>${fmt.pct(c.burden)}</td></tr>
+ <tr><td>Foreign-born residents</td><td>${fmt.pct(c.foreign_born)}</td></tr>
+ <tr><td>Overlap score</td><td>${c.overlap} of 3</td></tr></table>`;
+ const x=Math.min(e.clientX+14,innerWidth-270),y=Math.min(e.clientY+14,innerHeight-190);
+ tip.style.left=x+"px";tip.style.top=y+"px";tip.style.opacity=1;
+}
+function paint(t){
+ theme=t;const T=THEMES[t],f=scale(t);
+ L.base.selectAll("path").attr("fill",d=>{const c=C[d.properties.fips];return f(c?c[T.key]:null)});
+ document.querySelectorAll("#panel button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.theme===t));
+ document.getElementById("lt").textContent=T.title;
+ document.getElementById("ls").textContent=T.src;
+ document.getElementById("l0").textContent=T.lo;document.getElementById("l1").textContent=T.hi;
+ const n=T.steps||7;document.getElementById("ramp").innerHTML=d3.range(n).map(i=>{
+  const v=T.log?(i===0?0:Math.round(Math.pow(700,i/(n-1)))):T.steps?i:T.dom[0]+(T.dom[1]-T.dom[0])*i/(n-1);
+  return `<i style="background:${f(v)}"></i>`}).join("");
+}
+function label(list){
+ L.labels.selectAll("*").remove();
+ const out=[];
+ for(const t of list){
+  if(t==="zones")ZONES.forEach(z=>out.push([z.name,z.c[0]+z.r*.75,z.c[1]+z.r*.75,1]));
+  if(t==="dc")SITES.filter(d=>d.kind==="data_center"&&d.label).forEach(d=>out.push([d.label,d.lon,d.lat,0]));
+  if(t==="cap"){out.push(["San Pedro Bay ports + Pier Wind",-118.24,33.76,1]);out.push(["Port of Oakland: $322M",-122.3,37.8,0])}
+  if(t==="o3")counties.forEach(f=>{const c=C[f.properties.fips];if(c&&c.overlap===3){const p=d3.geoCentroid(f);out.push([c.name,p[0],p[1],1])}});
+  if(t.startsWith("sites:")){const z=t.split(":")[1];SITES.filter(d=>d.zone===z&&d.label).forEach(d=>out.push([d.label,d.lon,d.lat,0]))}
+ }
+ L.labels.selectAll("text").data(out).join("text").attr("class",d=>"lbl"+(d[3]?" big":"")).text(d=>d[0])
+  .attr("data-x",d=>proj([d[1],d[2]])[0]).attr("data-y",d=>proj([d[1],d[2]])[1]);
+}
+function sizes(k){
+ g.selectAll("circle[data-r]").attr("r",function(){return +this.dataset.r/k});
+ L.sites.selectAll("path").attr("d",d=>siteShape(d,k));
+ const fs=12/k,off=7/k;
+ L.labels.selectAll("text").attr("x",function(){return +this.dataset.x+off}).attr("y",function(){return +this.dataset.y-off}).style("font-size",fs+"px").style("stroke-width","3px");
+}
+function target(i){
+ const s=S[i];let geo;
+ if(!s.b)geo={type:"FeatureCollection",features:counties};
+ else{const z=ZONES.find(z=>z.id===s.b);geo=d3.geoCircle().center(z.c).radius(z.r*(1+(s.pad||0)))()}
+ const [[x0,y0],[x1,y1]]=path.bounds(geo);
+ const narrow=W<=700,left=narrow?0:Math.min(500,W*.42),bottom=narrow?60:0;
+ const aw=W-left-30,ah=H-40-bottom;
+ const k=Math.min(aw/(x1-x0),ah/(y1-y0),9);
+ return [k,left+15+(aw-(x1-x0)*k)/2-x0*k,20+(ah-(y1-y0)*k)/2-y0*k];
+}
+function apply(i,anim=true){
+ cur=i;const s=S[i];
+ for(const k of ["zones","cap","sites"])L[k].style("opacity",s.on.includes(k)?1:0);
+ L.zones.selectAll("path").classed("on",function(){return this.dataset.id===s.zone});
+ paint(userTheme||s.theme);
+ label(s.lbl);
+ const [k,x,y]=target(i);
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const k0=K,x0=X,y0=Y;
+ g.interrupt().transition().duration(anim&&!reduce?1300:0).ease(d3.easeCubicInOut).tween("z",()=>t=>{
+  K=k0+(k-k0)*t;X=x0+(x-x0)*t;Y=y0+(y-y0)*t;
+  g.attr("transform",`translate(${X},${Y}) scale(${K})`);sizes(K);
+ });
+}
+// a theme the reader picks holds until the next stop
+document.querySelectorAll("#panel button").forEach(b=>b.addEventListener("click",()=>{userTheme=b.dataset.theme;paint(userTheme)}));
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){userTheme=null;apply(+e.target.dataset.s)}},{rootMargin:"-45% 0px -45% 0px"});
+document.querySelectorAll(".step").forEach(el=>io.observe(el));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>paint(theme));
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(build,120)}).observe(svg.node());
+}
+</script>
+</body>
+</html>

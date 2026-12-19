@@ -1,0 +1,17 @@
+id,name,label,kind,zone,lat,lon,usd_m,detail,source
+pola,Port of Los Angeles,Port of Los Angeles,port,sanpedro,33.737,-118.268,3400,FY26/27 budget of $3.4 billion,California Housing Ecosystem Report 2026 [85]
+polb,Port of Long Beach,,port,sanpedro,33.754,-118.216,3300,$3.3 billion ten-year capital program,California Housing Ecosystem Report 2026 [74]
+pierwind,Pier Wind (proposed),Long Beach + Pier Wind,wind,sanpedro,33.735,-118.205,4700,About 400-acre offshore wind terminal estimated at $4.7 billion,California Housing Ecosystem Report 2026 [75]
+cleanports_sp,San Pedro Bay Clean Ports grant,,grant,sanpedro,33.775,-118.245,412,$412 million federal Clean Ports grant including $50 million for community-led programs,California Housing Ecosystem Report 2026 [86]
+mareisland,Mare Island shipyard,Mare Island shipyard,shipyard,vallejo,38.088,-122.272,,350-acre former shipyard with four dry docks seeking partners,California Housing Ecosystem Report 2026 [76] [17]
+oakland,Port of Oakland,Port of Oakland,port,oakland,37.796,-122.300,322,$322 million federal Clean Ports grant,California Housing Ecosystem Report 2026 [87]
+santaclara,Santa Clara County data center cluster,Santa Clara cluster,data_center,oakland,37.370,-121.960,,75 data centers; second-largest county cluster in the U.S.,California Housing Ecosystem Report 2026 [69]
+svp,Silicon Valley Power load growth,,data_center,oakland,37.354,-121.955,,Projected load doubling by 2035,California Housing Ecosystem Report 2026 [88]
+lithium,Lithium Valley (Salton Sea),Lithium Valley,minerals,imperial,33.180,-115.620,,Commercial lithium extraction expected around 2028; lithium excise tax revenue to local communities,California Housing Ecosystem Report 2026 [89] [20]
+imperial_dc,Proposed Imperial County data center,Proposed 330 MW data center,data_center,imperial,32.850,-115.570,,Proposed 330 MW campus facing a county moratorium and water litigation (location approximate),California Housing Ecosystem Report 2026 [18]
+boron,Boron borate mine,Boron,minerals,desert,35.040,-117.690,,Rio Tinto operation for sale in a town of about 2000,California Housing Ecosystem Report 2026 [84]
+trona,Trona,Trona,minerals,desert,35.763,-117.372,,300 jobs lost in February 2026,California Housing Ecosystem Report 2026 [19]
+mountainpass,Mountain Pass rare-earth mine,Mountain Pass,minerals,desert,35.478,-115.532,400,$400 million Defense Department stake in MP Materials,California Housing Ecosystem Report 2026 [16]
+humboldt,Humboldt Bay wind terminal,Humboldt Bay wind,wind,,40.780,-124.190,,Planning continues after losing a $426.7 million federal grant,California Housing Ecosystem Report 2026 [5]
+morrobay,Morro Bay wind lease area,Morro Bay wind,wind,,35.370,-120.860,,California is suing over the cancelled lease (onshore marker),California Housing Ecosystem Report 2026 [77]
+stockton,Port of Stockton floating data center,Stockton floating data center,data_center,,37.950,-121.320,,Compute on port land,California Housing Ecosystem Report 2026
