@@ -1,3 +1,8 @@
+<p align="center">
+  <a href="https://bluelambventures-lab.github.io/story.maps/multipolar-world/"><img src="assets/preview.png" alt="Mapping a multipolar world: sovereign wealth funds, green bonds and shipping lanes" width="900"></a>
+</p>
+<h3 align="center"><a href="https://bluelambventures-lab.github.io/story.maps/multipolar-world/">Open the live map →</a></h3>
+
 # Story Maps · Blue Lamb Ventures
 
 <img src="assets/blv-lamb-256.png" alt="Blue Lamb Ventures lamb logo" width="120">
